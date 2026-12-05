@@ -1,19 +1,17 @@
-.PHONY: vps-up vps-down vps-token vps-uninstall home-up home-down home-restart home-status
+.PHONY: vps-up vps-down vps-token home-up home-down home-restart home-status
 
 # vps
 vps-up:
 	bash ./scripts/render-vps.sh
-	sysctl -w net.ipv4.ip_forward=1
+	bash ./scripts/vps-host-prep.sh
 	docker compose -f docker-compose.vps.yml up -d --force-recreate
 
 vps-down:
-	docker compose -f docker-compose.vps.yml down
+	docker compose -f docker-compose.vps.yml down || true
+	bash ./scripts/cleanup-vps.sh
 
 vps-token:
 	@bash ./scripts/token.sh
-
-vps-uninstall:
-	@bash ./scripts/uninstall.sh
 
 # home
 home-up:
@@ -21,7 +19,8 @@ home-up:
 	docker compose -f docker-compose.home.yml up -d --force-recreate
 
 home-down:
-	docker compose -f docker-compose.home.yml down
+	docker compose -f docker-compose.home.yml down || true
+	bash ./scripts/cleanup-home.sh
 
 home-restart:
 	bash ./scripts/render-home.sh

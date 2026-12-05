@@ -3,10 +3,11 @@ set -euo pipefail
 
 ACTION="${1:-}"
 IFACE="${WG_IFACE:-hs0}"
-FWMARK="0x666"
-RT_TABLE="666"
+FWMARK="${WG_FWMARK:-0x666}"
+RT_TABLE="${WG_RT_TABLE:-666}"
 CHAIN_IN="HOME_SERVER_MARK_IN"
 CHAIN_OUT="HOME_SERVER_MARK_OUT"
+CHAIN_INPUT="HOME_SERVER_INPUT"
 
 if [ -z "$ACTION" ]; then
   echo "usage: $0 up|down" >&2
@@ -61,6 +62,11 @@ delete_chain() {
 }
 
 up() {
+  ensure_chain filter "$CHAIN_INPUT"
+  flush_chain filter "$CHAIN_INPUT"
+  ensure_jump filter INPUT "$CHAIN_INPUT"
+  iptables -t filter -A "$CHAIN_INPUT" -i "$IFACE" -j ACCEPT
+
   ensure_chain mangle "$CHAIN_IN"
   ensure_chain mangle "$CHAIN_OUT"
   flush_chain mangle "$CHAIN_IN"
@@ -76,13 +82,19 @@ up() {
   fi
 
   ip route replace default dev "$IFACE" table "$RT_TABLE"
+
+  sysctl -w "net.ipv4.conf.${IFACE}.rp_filter=0" >/dev/null 2>&1 || true
+  sysctl -w net.ipv4.conf.all.rp_filter=0 >/dev/null 2>&1 || true
 }
 
 down() {
+  remove_jump filter INPUT "$CHAIN_INPUT"
   remove_jump mangle PREROUTING "$CHAIN_IN"
   remove_jump mangle OUTPUT "$CHAIN_OUT"
+  flush_chain filter "$CHAIN_INPUT"
   flush_chain mangle "$CHAIN_IN"
   flush_chain mangle "$CHAIN_OUT"
+  delete_chain filter "$CHAIN_INPUT"
   delete_chain mangle "$CHAIN_IN"
   delete_chain mangle "$CHAIN_OUT"
 

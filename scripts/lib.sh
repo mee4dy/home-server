@@ -9,6 +9,48 @@ HOME_CONFIG_DIR="${CONFIGS_DIR}/home"
 WG_IMAGE="${WG_IMAGE:-lscr.io/linuxserver/wireguard:1.0.20260223}"
 WG_SUBNET_VPS_IP="${WG_SUBNET_VPS_IP:-10.66.66.1}"
 WG_SUBNET_HOME_IP="${WG_SUBNET_HOME_IP:-10.66.66.2}"
+WG_IFACE="${WG_IFACE:-hs0}"
+WG_FWMARK="${WG_FWMARK:-0x666}"
+WG_RT_TABLE="${WG_RT_TABLE:-666}"
+UFW_COMMENT="home-server-tunnel"
+SYSCTL_FILE="/etc/sysctl.d/99-home-server.conf"
+
+iptables_remove_chain() {
+  local table="$1"
+  local parent="$2"
+  local chain="$3"
+
+  while iptables -t "$table" -C "$parent" -j "$chain" 2>/dev/null; do
+    iptables -t "$table" -D "$parent" -j "$chain" || true
+  done
+
+  if iptables -t "$table" -L "$chain" >/dev/null 2>&1; then
+    iptables -t "$table" -F "$chain" || true
+    iptables -t "$table" -X "$chain" || true
+  fi
+}
+
+ufw_delete_ours() {
+  local num
+
+  if ! command -v ufw >/dev/null 2>&1; then
+    return
+  fi
+
+  if ! ufw status 2>/dev/null | grep -qi 'Status: active'; then
+    return
+  fi
+
+  while true; do
+    num="$(ufw status numbered 2>/dev/null | grep -F "$UFW_COMMENT" | head -1 | sed -n 's/^\[\s*\([0-9][0-9]*\)\].*/\1/p')"
+
+    if [ -z "$num" ]; then
+      break
+    fi
+
+    ufw --force delete "$num" >/dev/null 2>&1 || break
+  done
+}
 
 ensure_docker() {
   if ! command -v docker >/dev/null 2>&1; then

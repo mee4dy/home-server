@@ -6,8 +6,6 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 load_env_file "${ROOT_DIR}/.env"
 
-WG_IFACE="${WG_IFACE:-hs0}"
-
 if [ -z "${TUNNEL_TOKEN:-}" ]; then
   echo "TUNNEL_TOKEN is required" >&2
   exit 1
@@ -23,6 +21,7 @@ SERVER_PORT="${SERVER_PORT:-51820}"
 decode_tunnel_token "$TUNNEL_TOKEN"
 
 mkdir -p "$HOME_CONFIG_DIR"
+rm -f "${HOME_CONFIG_DIR}/wg0.conf"
 
 cat > "${HOME_CONFIG_DIR}/${WG_IFACE}.conf" <<EOF
 [Interface]

@@ -20,8 +20,6 @@ make vps-up
 
 Скопируйте токен (повторно: `make vps-token`).
 
-Firewall: `51820/udp` + порты из `PORTS`.
-
 ## 2. Home
 
 ```bash
@@ -53,10 +51,9 @@ make home-status
 | Команда | Где | Что делает |
 |---|---|---|
 | `make vps-up` | vps | Запуск, выдает токен для home |
-| `make vps-down` | vps | Остановка |
+| `make vps-down` | vps | Остановка и очистка |
 | `make vps-token` | vps | Показать токен |
-| `make vps-uninstall` | vps | Полная очистка |
 | `make home-up` | home | Запуск |
-| `make home-down` | home | Остановка |
+| `make home-down` | home | Остановка и очистка |
 | `make home-restart` | home | Перезапуск |
 | `make home-status` | home | Статус |

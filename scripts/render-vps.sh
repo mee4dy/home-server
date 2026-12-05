@@ -8,7 +8,6 @@ ensure_docker
 load_env_file "${ROOT_DIR}/.env"
 
 WG_PORT="${SERVER_PORT:-51820}"
-WG_IFACE="${WG_IFACE:-hs0}"
 TOKEN_CREATED=0
 
 if [ -z "${PORTS:-}" ]; then
@@ -17,6 +16,7 @@ if [ -z "${PORTS:-}" ]; then
 fi
 
 mkdir -p "$VPS_CONFIG_DIR"
+rm -f "${VPS_CONFIG_DIR}/wg0.conf"
 
 if [ ! -f "${VPS_CONFIG_DIR}/server.key" ] || [ ! -f "${VPS_CONFIG_DIR}/client.key" ]; then
   SERVER_PRIVATE_KEY="$(wg_genkey)"
