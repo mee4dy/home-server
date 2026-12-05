@@ -6,6 +6,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 load_env_file "${ROOT_DIR}/.env"
 
+WG_IFACE="${WG_IFACE:-hs0}"
+
 if [ -z "${TUNNEL_TOKEN:-}" ]; then
   echo "TUNNEL_TOKEN is required" >&2
   exit 1
@@ -22,13 +24,13 @@ decode_tunnel_token "$TUNNEL_TOKEN"
 
 mkdir -p "$HOME_CONFIG_DIR"
 
-cat > "${HOME_CONFIG_DIR}/wg0.conf" <<EOF
+cat > "${HOME_CONFIG_DIR}/${WG_IFACE}.conf" <<EOF
 [Interface]
 Address = ${WG_SUBNET_HOME_IP}/24
 PrivateKey = ${CLIENT_PRIVATE_KEY}
 Table = off
-PostUp = bash /hooks/policy.sh up
-PostDown = bash /hooks/policy.sh down
+PostUp = WG_IFACE='${WG_IFACE}' bash /hooks/policy.sh up
+PostDown = WG_IFACE='${WG_IFACE}' bash /hooks/policy.sh down
 
 [Peer]
 PublicKey = ${SERVER_PUBLIC_KEY}
@@ -37,6 +39,6 @@ AllowedIPs = 0.0.0.0/0
 PersistentKeepalive = 25
 EOF
 
-chmod 600 "${HOME_CONFIG_DIR}/wg0.conf"
+chmod 600 "${HOME_CONFIG_DIR}/${WG_IFACE}.conf"
 
 echo "home: ${SERVER_HOST}:${SERVER_PORT}"

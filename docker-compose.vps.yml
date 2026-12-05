@@ -6,15 +6,15 @@ services:
     container_name: home-server-tunnel-vps
     restart: unless-stopped
     network_mode: host
-    privileged: true
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
+    entrypoint: ["/bin/bash", "/hooks/run.sh"]
     environment:
-      PUID: "0"
-      PGID: "0"
+      WG_IFACE: hs0
       PORTS: ${PORTS:?Set PORTS in .env}
       WG_SUBNET_HOME_IP: "10.66.66.2"
     volumes:
-      - ./configs/vps/wg0.conf:/config/wg_confs/wg0.conf:ro
+      - ./configs/vps/hs0.conf:/etc/wireguard/hs0.conf:ro
+      - ./scripts/run-wg.sh:/hooks/run.sh:ro
       - ./scripts/wg-vps-forward.sh:/hooks/forward.sh:ro

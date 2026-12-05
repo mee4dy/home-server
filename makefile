@@ -3,6 +3,7 @@
 # vps
 vps-up:
 	bash ./scripts/render-vps.sh
+	sysctl -w net.ipv4.ip_forward=1
 	docker compose -f docker-compose.vps.yml up -d --force-recreate
 
 vps-down:

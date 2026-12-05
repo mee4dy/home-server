@@ -6,13 +6,13 @@ services:
     container_name: home-server-tunnel
     restart: unless-stopped
     network_mode: host
-    privileged: true
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
+    entrypoint: ["/bin/bash", "/hooks/run.sh"]
     environment:
-      PUID: "0"
-      PGID: "0"
+      WG_IFACE: hs0
     volumes:
-      - ./configs/home/wg0.conf:/config/wg_confs/wg0.conf:ro
+      - ./configs/home/hs0.conf:/etc/wireguard/hs0.conf:ro
+      - ./scripts/run-wg.sh:/hooks/run.sh:ro
       - ./scripts/wg-home-policy.sh:/hooks/policy.sh:ro

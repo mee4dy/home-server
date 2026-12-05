@@ -4,6 +4,7 @@ set -euo pipefail
 ACTION="${1:-}"
 PORTS="${PORTS:-}"
 HOME_IP="${WG_SUBNET_HOME_IP:-10.66.66.2}"
+IFACE="${WG_IFACE:-hs0}"
 CHAIN_NAT="HOME_SERVER_DNAT"
 CHAIN_FILTER="HOME_SERVER_FWD"
 
@@ -98,7 +99,10 @@ up() {
     exit 1
   fi
 
-  sysctl -w net.ipv4.ip_forward=1 >/dev/null
+  if [ "$(cat /proc/sys/net/ipv4/ip_forward 2>/dev/null || echo 0)" != "1" ]; then
+    echo "ip_forward=0: выполни на хосте: sysctl -w net.ipv4.ip_forward=1" >&2
+    exit 1
+  fi
 
   ensure_chain nat "$CHAIN_NAT"
   ensure_chain filter "$CHAIN_FILTER"
@@ -119,8 +123,10 @@ up() {
       continue
     fi
 
-    read -r proto remote local_port < <(parse_port_mapping "$mapping")
-    iptables -t nat -A "$CHAIN_NAT" ! -i wg0 -p "$proto" --dport "$remote" \
+    parsed="$(parse_port_mapping "$mapping")" || exit 1
+    read -r proto remote local_port <<< "$parsed"
+
+    iptables -t nat -A "$CHAIN_NAT" ! -i "$IFACE" -p "$proto" --dport "$remote" \
       -j DNAT --to-destination "${HOME_IP}:${local_port}"
   done
 }

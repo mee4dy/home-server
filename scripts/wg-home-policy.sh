@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ACTION="${1:-}"
+IFACE="${WG_IFACE:-hs0}"
 FWMARK="0x666"
 RT_TABLE="666"
 CHAIN_IN="HOME_SERVER_MARK_IN"
@@ -67,14 +68,14 @@ up() {
   ensure_jump mangle PREROUTING "$CHAIN_IN"
   ensure_jump mangle OUTPUT "$CHAIN_OUT"
 
-  iptables -t mangle -A "$CHAIN_IN" -i wg0 -j CONNMARK --set-mark "$FWMARK"
+  iptables -t mangle -A "$CHAIN_IN" -i "$IFACE" -j CONNMARK --set-mark "$FWMARK"
   iptables -t mangle -A "$CHAIN_OUT" -m connmark --mark "$FWMARK" -j MARK --set-mark "$FWMARK"
 
   if ! ip rule show | grep -q "fwmark ${FWMARK} lookup ${RT_TABLE}"; then
     ip rule add fwmark "$FWMARK" lookup "$RT_TABLE"
   fi
 
-  ip route replace default dev wg0 table "$RT_TABLE"
+  ip route replace default dev "$IFACE" table "$RT_TABLE"
 }
 
 down() {

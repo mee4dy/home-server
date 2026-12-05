@@ -8,6 +8,7 @@ ensure_docker
 load_env_file "${ROOT_DIR}/.env"
 
 WG_PORT="${SERVER_PORT:-51820}"
+WG_IFACE="${WG_IFACE:-hs0}"
 TOKEN_CREATED=0
 
 if [ -z "${PORTS:-}" ]; then
@@ -40,20 +41,20 @@ TUNNEL_TOKEN="$(encode_tunnel_token "$CLIENT_PRIVATE_KEY" "$SERVER_PUBLIC_KEY")"
 printf '%s\n' "$TUNNEL_TOKEN" > "${VPS_CONFIG_DIR}/token"
 chmod 600 "${VPS_CONFIG_DIR}/token"
 
-cat > "${VPS_CONFIG_DIR}/wg0.conf" <<EOF
+cat > "${VPS_CONFIG_DIR}/${WG_IFACE}.conf" <<EOF
 [Interface]
 Address = ${WG_SUBNET_VPS_IP}/24
 ListenPort = ${WG_PORT}
 PrivateKey = ${SERVER_PRIVATE_KEY}
-PostUp = PORTS='${PORTS}' WG_SUBNET_HOME_IP='${WG_SUBNET_HOME_IP}' bash /hooks/forward.sh up
-PostDown = PORTS='${PORTS}' WG_SUBNET_HOME_IP='${WG_SUBNET_HOME_IP}' bash /hooks/forward.sh down
+PostUp = PORTS='${PORTS}' WG_SUBNET_HOME_IP='${WG_SUBNET_HOME_IP}' WG_IFACE='${WG_IFACE}' bash /hooks/forward.sh up
+PostDown = PORTS='${PORTS}' WG_SUBNET_HOME_IP='${WG_SUBNET_HOME_IP}' WG_IFACE='${WG_IFACE}' bash /hooks/forward.sh down
 
 [Peer]
 PublicKey = ${CLIENT_PUBLIC_KEY}
 AllowedIPs = ${WG_SUBNET_HOME_IP}/32
 EOF
 
-chmod 600 "${VPS_CONFIG_DIR}/wg0.conf"
+chmod 600 "${VPS_CONFIG_DIR}/${WG_IFACE}.conf"
 
 echo "vps: :${WG_PORT}, ports=${PORTS}"
 
