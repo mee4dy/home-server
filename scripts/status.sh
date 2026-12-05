@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT_DIR"
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-if [ -f .env ]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
-fi
+cd "$ROOT_DIR"
+load_env_file "${ROOT_DIR}/.env"
+
+COMPOSE_FILE="${ROOT_DIR}/docker-compose.home.yml"
 
 print_ports() {
-  local mapping remote local_port
+  local mapping proto remote local_port
 
   echo "=== ports ==="
 
@@ -21,8 +19,8 @@ print_ports() {
     return
   fi
 
-  echo "host: ${SERVER_USER:-root}@${SERVER_HOST:-(не задан)}"
-  printf '%-12s -> %s\n' "external" "home"
+  echo "server: ${SERVER_HOST:-(не задан)}:${SERVER_PORT:-7000}"
+  printf '%-8s %-12s -> %s\n' "proto" "vps" "home"
 
   IFS=',' read -r -a mappings <<< "$PORTS"
 
@@ -33,15 +31,12 @@ print_ports() {
       continue
     fi
 
-    if [[ "$mapping" == *:* ]]; then
-      remote="${mapping%%:*}"
-      local_port="${mapping##*:}"
-    else
-      remote="$mapping"
-      local_port="$mapping"
+    if ! parsed="$(parse_port_mapping "$mapping")"; then
+      continue
     fi
 
-    printf '%-12s -> %s\n' ":${remote}" ":${local_port}"
+    read -r proto remote local_port <<< "$parsed"
+    printf '%-8s %-12s -> %s\n' "$proto" ":${remote}" ":${local_port}"
   done
 }
 
@@ -49,9 +44,9 @@ print_ports
 
 echo
 echo "=== container ==="
-docker compose ps
+docker compose -f "$COMPOSE_FILE" ps
 
-if ! docker compose ps --status running --services 2>/dev/null | grep -qx "tunnel"; then
+if ! docker compose -f "$COMPOSE_FILE" ps --status running --services 2>/dev/null | grep -qx "tunnel"; then
   echo
   echo "status: down"
   exit 1
@@ -59,9 +54,7 @@ fi
 
 echo
 echo "=== logs (tail) ==="
-docker compose logs --tail=20 tunnel
+docker compose -f "$COMPOSE_FILE" logs --tail=20 tunnel
 
 echo
 echo "status: up"
-echo "reconnect: autossh + restart unless-stopped"
-exit 0

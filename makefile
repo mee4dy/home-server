@@ -1,19 +1,30 @@
-.PHONY: up down restart token uninstall status
+.PHONY: vps-up vps-down vps-token vps-uninstall home-up home-down home-restart home-status
 
-up:
-	docker compose up -d
+# vps
+vps-up:
+	bash ./scripts/render-frps.sh
+	docker compose -f docker-compose.vps.yml up -d --force-recreate
 
-down:
-	docker compose down
+vps-down:
+	docker compose -f docker-compose.vps.yml down
 
-restart:
-	docker compose restart
-
-token:
+vps-token:
 	@bash ./scripts/token.sh
 
-uninstall:
+vps-uninstall:
 	@bash ./scripts/uninstall.sh
 
-status:
+# home
+home-up:
+	bash ./scripts/render-frpc.sh
+	docker compose -f docker-compose.home.yml up -d
+
+home-down:
+	docker compose -f docker-compose.home.yml down
+
+home-restart:
+	bash ./scripts/render-frpc.sh
+	docker compose -f docker-compose.home.yml up -d --force-recreate
+
+home-status:
 	@bash ./scripts/status.sh

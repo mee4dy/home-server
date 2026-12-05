@@ -1,0 +1,10 @@
+name: home-server-vps
+
+services:
+  frps:
+    image: snowdreamtech/frps:0.61.2
+    container_name: home-server-frps
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./configs/frps.toml:/etc/frp/frps.toml:ro

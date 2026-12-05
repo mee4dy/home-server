@@ -1,6 +1,4 @@
 .env
+.env.vps
 .DS_Store
-*.pem
-*.key
-/ssh/
-/wg-config/
+/configs/*.toml

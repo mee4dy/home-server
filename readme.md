@@ -1,18 +1,20 @@
 # Home Server Tunnel
 
-Проброс TCP-портов с VPS на домашний сервер без белого IP.
+Проброс TCP/UDP портов с VPS на home без белого IP.
 
-## 1. Внешний сервер (external)
+## 1. VPS
 
-Клонируйте репозиторий и выполните от root:
+Нужны Docker и Docker Compose.
 
 ```bash
-sudo make token
+make vps-up
 ```
 
-Скопируйте `TUNNEL_TOKEN` из вывода.
+Скопируйте токен из вывода (повторно: `make vps-token`).
 
-## 2. Домашний сервер (home)
+На firewall откройте служебный порт (`7000/tcp` по умолчанию) и все порты из `PORTS`.
+
+## 2. Home
 
 Нужны Docker и Docker Compose.
 
@@ -20,30 +22,33 @@ sudo make token
 cp .env.example .env
 ```
 
-Заполните `.env`:
-
 ```env
 SERVER_HOST=1.2.3.4
-PORTS=80,443,8080:80
+SERVER_PORT=7000
+PORTS=80,443,8080:80,21116/udp
 TUNNEL_TOKEN=...
 ```
 
-Порты через запятую: `80` или `remote:local` (`8080:80`).
-
-Запуск:
+Порты:
+- `80` — TCP `80 -> 80`
+- `8080:80` — TCP `8080 -> 80`
+- `21116/udp` — UDP
+- `21116/tcp,21116/udp` — оба протокола
 
 ```bash
-make up
-make status
+make home-up
+make home-status
 ```
 
 ## Команды
 
 | Команда | Где | Что делает |
 |---|---|---|
-| `make token` | external | Выдает токен для связки |
-| `make uninstall` | external | Откатывает настройки external |
-| `make up` | home | Поднимает туннель |
-| `make down` | home | Останавливает туннель |
-| `make restart` | home | Перезапускает туннель |
-| `make status` | home | Статус, порты, логи |
+| `make vps-up` | vps | Запуск, выдает токен для подключения home |
+| `make vps-down` | vps | Остановка |
+| `make vps-token` | vps | Показать токен |
+| `make vps-uninstall` | vps | Полная очистка |
+| `make home-up` | home | Запуск |
+| `make home-down` | home | Остановка |
+| `make home-restart` | home | Перезапуск |
+| `make home-status` | home | Статус |

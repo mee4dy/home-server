@@ -1,0 +1,10 @@
+name: home-server-home
+
+services:
+  tunnel:
+    image: snowdreamtech/frpc:0.61.2
+    container_name: home-server-tunnel
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./configs/frpc.toml:/etc/frp/frpc.toml:ro
