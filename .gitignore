@@ -1,4 +1,5 @@
 .env
-.env.vps
 .DS_Store
+/configs/vps/
+/configs/home/
 /configs/*.toml

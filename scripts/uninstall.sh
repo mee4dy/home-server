@@ -8,8 +8,9 @@ ensure_docker
 
 docker compose -f "${ROOT_DIR}/docker-compose.vps.yml" down --remove-orphans || true
 
-rm -f "${CONFIGS_DIR}/frps.toml" "${ROOT_DIR}/.env.vps"
-echo "frps: остановлен, конфиг удален"
+rm -rf "${VPS_CONFIG_DIR}"
+rm -f "${CONFIGS_DIR}/frps.toml" "${ROOT_DIR}/.env.vps" "${ROOT_DIR}/.env.external"
+echo "vps: остановлен, конфиг удален"
 
 # хвосты старого SSH-туннеля
 SSHD_DROPIN="/etc/ssh/sshd_config.d/home-server.conf"

@@ -2,7 +2,7 @@
 
 # vps
 vps-up:
-	bash ./scripts/render-frps.sh
+	bash ./scripts/render-vps.sh
 	docker compose -f docker-compose.vps.yml up -d --force-recreate
 
 vps-down:
@@ -16,14 +16,14 @@ vps-uninstall:
 
 # home
 home-up:
-	bash ./scripts/render-frpc.sh
-	docker compose -f docker-compose.home.yml up -d
+	bash ./scripts/render-home.sh
+	docker compose -f docker-compose.home.yml up -d --force-recreate
 
 home-down:
 	docker compose -f docker-compose.home.yml down
 
 home-restart:
-	bash ./scripts/render-frpc.sh
+	bash ./scripts/render-home.sh
 	docker compose -f docker-compose.home.yml up -d --force-recreate
 
 home-status:
